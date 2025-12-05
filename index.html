@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة معرض السيارات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body class="light-mode">
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-content">
+                <i class="fas fa-car"></i>
+                <h2>معرض السيارات</h2>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav>
+            <a href="#" class="nav-item active" data-target="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="#" class="nav-item" data-target="employees">
+                <i class="fas fa-users"></i>
+                <span>الموظفون</span>
+            </a>
+            <a href="#" class="nav-item" data-target="customers">
+                <i class="fas fa-user-friends"></i>
+                <span>العملاء</span>
+            </a>
+            <a href="#" class="nav-item" data-target="cars">
+                <i class="fas fa-car-side"></i>
+                <span>السيارات</span>
+            </a>
+            <a href="#" class="nav-item" data-target="sales">
+                <i class="fas fa-shopping-cart"></i>
+                <span>المبيعات</span>
+            </a>
+            <a href="#" class="nav-item" data-target="payments">
+                <i class="fas fa-credit-card"></i>
+                <span>المدفوعات</span>
+            </a>
+            <a href="#" class="nav-item" data-target="promotions">
+                <i class="fas fa-tag"></i>
+                <span>العروض</span>
+            </a>
+            <a href="#" class="nav-item" data-target="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>التقارير</span>
+            </a>
+        </nav>
+
+        <div class="user-profile">
+            <img src="https://ui-avatars.com/api/?name=مدير+النظام&background=007bff&color=fff" alt="المستخدم">
+            <div class="user-info">
+                <h4>مدير النظام</h4>
+                <p>مدير معرض</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- شريط العنوان -->
+        <header>
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>نظام إدارة معرض السيارات</h1>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <input type="text" id="globalSearch" placeholder="ابحث في النظام...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <button class="btn-theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="notifications" id="notificationBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- لوحة التحكم -->
+        <section id="dashboard" class="content-section active">
+            <div class="dashboard-header">
+                <h2><i class="fas fa-tachometer-alt"></i> لوحة التحكم</h2>
+                <div class="date-filter">
+                    <span>التاريخ: </span>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+
+            <!-- بطاقات الإحصائيات -->
+            <div class="stats-grid">
+                <div class="stat-card sales">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalSales">0</h3>
+                        <p>إجمالي المبيعات</p>
+                        <div class="stat-percentage">
+                            <span class="percentage positive">+12%</span>
+                            <span>عن الشهر الماضي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card revenue">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalRevenue">$0</h3>
+                        <p>إجمالي الإيرادات</p>
+                        <div class="stat-percentage">
+                            <span class="percentage positive">+8%</span>
+                            <span>عن الشهر الماضي</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card cars">
+                    <div class="stat-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="availableCars">0</h3>
+                        <p>السيارات المتاحة</p>
+                        <div class="stat-percentage">
+                            <span class="percentage negative">-5%</span>
+                            <span>من المخزون</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card customers">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCustomers">0</h3>
+                        <p>إجمالي العملاء</p>
+                        <div class="stat-percentage">
+                            <span class="percentage positive">+15%</span>
+                            <span>عن الشهر الماضي</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الرسوم البيانية -->
+            <div class="charts-container">
+                <div class="chart-box">
+                    <h3><i class="fas fa-chart-line"></i> نسبة المبيعات حسب النوع</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="salesChart"></canvas>
+                        <div class="chart-percentage" id="salesChartPercentage"></div>
+                    </div>
+                    <div class="chart-legend" id="salesChartLegend"></div>
+                </div>
+
+                <div class="chart-box">
+                    <h3><i class="fas fa-chart-pie"></i> توزيع الماركات</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="brandsChart"></canvas>
+                        <div class="chart-percentage" id="brandsChartPercentage"></div>
+                    </div>
+                    <div class="chart-legend" id="brandsChartLegend"></div>
+                </div>
+            </div>
+
+            <!-- النشاط الأخير -->
+            <div class="recent-activity">
+                <h3><i class="fas fa-history"></i> النشاط الأخير</h3>
+                <div class="activity-list" id="activityList">
+                    <!-- يتم تعبئته بواسطة JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- الموظفون -->
+        <section id="employees" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-users"></i> إدارة الموظفين</h2>
+                <button class="btn-add" id="addEmployeeBtn">
+                    <i class="fas fa-plus"></i> إضافة موظف
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-filter">
+                    <div class="search-box-sm">
+                        <input type="text" id="employeeSearch" placeholder="ابحث عن موظف...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <select id="employeePositionFilter" class="form-select-sm">
+                        <option value="">جميع الوظائف</option>
+                        <option value="مدير مبيعات">مدير مبيعات</option>
+                        <option value="محاسب">محاسب</option>
+                        <option value="فني صيانة">فني صيانة</option>
+                        <option value="خدمة عملاء">خدمة عملاء</option>
+                        <option value="مشرف معرض">مشرف معرض</option>
+                    </select>
+                    <button class="btn-filter" id="filterEmployeesBtn">
+                        <i class="fas fa-filter"></i> تصفية
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table" id="employeesTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الاسم الكامل</th>
+                            <th>الوظيفة</th>
+                            <th>الهاتف</th>
+                            <th>الراتب</th>
+                            <th>تاريخ التعيين</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeesTableBody">
+                        <!-- يتم تعبئته بواسطة JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="employeesPagination">
+                <button class="btn-prev"><i class="fas fa-chevron-right"></i></button>
+                <span class="page-info">الصفحة 1 من 1</span>
+                <button class="btn-next"><i class="fas fa-chevron-left"></i></button>
+            </div>
+        </section>
+
+        <!-- العملاء -->
+        <section id="customers" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-user-friends"></i> إدارة العملاء</h2>
+                <button class="btn-add" id="addCustomerBtn">
+                    <i class="fas fa-plus"></i> إضافة عميل
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-filter">
+                    <div class="search-box-sm">
+                        <input type="text" id="customerSearch" placeholder="ابحث عن عميل...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <select id="customerCityFilter" class="form-select-sm">
+                        <option value="">جميع المدن</option>
+                    </select>
+                    <button class="btn-filter" id="filterCustomersBtn">
+                        <i class="fas fa-filter"></i> تصفية
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table" id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الاسم الكامل</th>
+                            <th>الهوية الوطنية</th>
+                            <th>المدينة</th>
+                            <th>الهاتف</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <!-- يتم تعبئته بواسطة JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="customersPagination">
+                <button class="btn-prev"><i class="fas fa-chevron-right"></i></button>
+                <span class="page-info">الصفحة 1 من 1</span>
+                <button class="btn-next"><i class="fas fa-chevron-left"></i></button>
+            </div>
+        </section>
+
+        <!-- السيارات -->
+        <section id="cars" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-car-side"></i> مخزون السيارات</h2>
+                <button class="btn-add" id="addCarBtn">
+                    <i class="fas fa-plus"></i> إضافة سيارة
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-filter">
+                    <div class="search-box-sm">
+                        <input type="text" id="carSearch" placeholder="ابحث عن سيارة...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <select id="carStatusFilter" class="form-select-sm">
+                        <option value="">جميع الحالات</option>
+                        <option value="متاح">متاح</option>
+                        <option value="مباع">مباع</option>
+                        <option value="محجوز">محجوز</option>
+                    </select>
+                    <select id="carBrandFilter" class="form-select-sm">
+                        <option value="">جميع الماركات</option>
+                    </select>
+                    <button class="btn-filter" id="filterCarsBtn">
+                        <i class="fas fa-filter"></i> تصفية
+                    </button>
+                </div>
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="cards" id="cardsViewBtn">
+                        <i class="fas fa-th-large"></i> بطاقات
+                    </button>
+                    <button class="view-btn" data-view="table" id="tableViewBtn">
+                        <i class="fas fa-list"></i> جدول
+                    </button>
+                </div>
+            </div>
+
+            <!-- عرض البطاقات -->
+            <div class="cards-container active" id="cardsView">
+                <!-- يتم تعبئته بواسطة JavaScript -->
+            </div>
+
+            <!-- عرض الجدول -->
+            <div class="table-container" id="tableView" style="display: none;">
+                <div class="table-responsive">
+                    <table class="data-table" id="carsDataTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>الماركة</th>
+                                <th>الموديل</th>
+                                <th>السنة</th>
+                                <th>اللون</th>
+                                <th>الحالة</th>
+                                <th>السعر</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="carsTableBody">
+                            <!-- يتم تعبئته بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="pagination" id="carsPagination">
+                <button class="btn-prev"><i class="fas fa-chevron-right"></i></button>
+                <span class="page-info">الصفحة 1 من 1</span>
+                <button class="btn-next"><i class="fas fa-chevron-left"></i></button>
+            </div>
+        </section>
+
+        <!-- المبيعات -->
+        <section id="sales" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-shopping-cart"></i> إدارة المبيعات</h2>
+                <button class="btn-add" id="addSaleBtn">
+                    <i class="fas fa-plus"></i> إضافة عملية بيع
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-filter">
+                    <div class="search-box-sm">
+                        <input type="date" id="saleDateFilter" class="form-control-sm">
+                    </div>
+                    <select id="saleEmployeeFilter" class="form-select-sm">
+                        <option value="">جميع الموظفين</option>
+                    </select>
+                    <button class="btn-filter" id="searchSalesBtn">
+                        <i class="fas fa-search"></i> بحث بالتاريخ
+                    </button>
+                    <button class="btn-clear" id="clearSaleFilterBtn">
+                        <i class="fas fa-times"></i> مسح
+                    </button>
+                </div>
+            </div>
+
+            <div class="sales-container">
+                <div class="sales-stats">
+                    <div class="sale-stat">
+                        <span class="stat-label">عدد عمليات البيع:</span>
+                        <span class="stat-value" id="salesCount">0</span>
+                    </div>
+                    <div class="sale-stat">
+                        <span class="stat-label">إجمالي المبيعات:</span>
+                        <span class="stat-value" id="salesTotal">$0</span>
+                    </div>
+                    <div class="sale-stat">
+                        <span class="stat-label">متوسط قيمة العملية:</span>
+                        <span class="stat-value" id="salesAverage">$0</span>
+                    </div>
+                </div>
+
+                <div class="sales-cards" id="salesCards">
+                    <!-- يتم تعبئته بواسطة JavaScript -->
+                </div>
+
+                <div class="no-data" id="noSalesData" style="display: none;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>لا توجد عمليات بيع في هذا التاريخ</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- المدفوعات -->
+        <section id="payments" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-credit-card"></i> إدارة المدفوعات</h2>
+                <button class="btn-add" id="addPaymentBtn">
+                    <i class="fas fa-plus"></i> إضافة دفعة
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-filter">
+                    <div class="search-box-sm">
+                        <input type="text" id="paymentSearch" placeholder="ابحث بالعميل...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <select id="paymentMethodFilter" class="form-select-sm">
+                        <option value="">جميع طرق الدفع</option>
+                        <option value="نقدي">نقدي</option>
+                        <option value="تحويل بنكي">تحويل بنكي</option>
+                        <option value="فيزا">فيزا</option>
+                        <option value="ماستر كارد">ماستر كارد</option>
+                        <option value="شيك">شيك</option>
+                    </select>
+                    <input type="date" id="paymentDateFilter" class="form-control-sm">
+                    <button class="btn-filter" id="filterPaymentsBtn">
+                        <i class="fas fa-filter"></i> تصفية
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table" id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المبلغ</th>
+                            <th>طريقة الدفع</th>
+                            <th>التاريخ</th>
+                            <th>العميل</th>
+                            <th>السيارة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <!-- يتم تعبئته بواسطة JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="paymentsPagination">
+                <button class="btn-prev"><i class="fas fa-chevron-right"></i></button>
+                <span class="page-info">الصفحة 1 من 1</span>
+                <button class="btn-next"><i class="fas fa-chevron-left"></i></button>
+            </div>
+        </section>
+
+        <!-- العروض الترويجية -->
+        <section id="promotions" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-tag"></i> إدارة العروض الترويجية</h2>
+                <button class="btn-add" id="addPromotionBtn">
+                    <i class="fas fa-plus"></i> إضافة عرض
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-filter">
+                    <select id="promotionStatusFilter" class="form-select-sm">
+                        <option value="">جميع العروض</option>
+                        <option value="نشط">نشط</option>
+                        <option value="منتهي">منتهي</option>
+                        <option value="قادم">قادم</option>
+                    </select>
+                    <select id="promotionCarFilter" class="form-select-sm">
+                        <option value="">جميع السيارات</option>
+                    </select>
+                    <button class="btn-filter" id="filterPromotionsBtn">
+                        <i class="fas fa-filter"></i> تصفية
+                    </button>
+                </div>
+            </div>
+
+            <div class="promotions-container">
+                <div class="promotion-cards" id="promotionsCards">
+                    <!-- يتم تعبئته بواسطة JavaScript -->
+                </div>
+
+                <div class="no-data" id="noPromotionsData" style="display: none;">
+                    <i class="fas fa-tag"></i>
+                    <p>لا توجد عروض تطابق معايير البحث</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- التقارير -->
+        <section id="reports" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> التقارير والإحصائيات</h2>
+                <div class="report-actions">
+                    <button class="btn-export" id="exportPDF">
+                        <i class="fas fa-file-pdf"></i> تصدير PDF
+                    </button>
+                    <button class="btn-export" id="exportExcel">
+                        <i class="fas fa-file-excel"></i> تصدير Excel
+                    </button>
+                    <button class="btn-export" id="exportReport">
+                        <i class="fas fa-download"></i> تحميل التقرير
+                    </button>
+                </div>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card">
+                    <h3><i class="fas fa-chart-pie"></i> توزيع المبيعات الشهري</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="salesDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3><i class="fas fa-chart-line"></i> أداء الموظفين</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="employeePerformanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="report-card full-width">
+                    <h3><i class="fas fa-table"></i> تقرير المبيعات الشهري</h3>
+                    <div class="report-filters">
+                        <select id="reportMonthFilter" class="form-select-sm">
+                            <option value="all">جميع الأشهر</option>
+                            <option value="1">يناير</option>
+                            <option value="2">فبراير</option>
+                            <option value="3">مارس</option>
+                            <option value="4">أبريل</option>
+                            <option value="5">مايو</option>
+                            <option value="6">يونيو</option>
+                            <option value="7">يوليو</option>
+                            <option value="8">أغسطس</option>
+                            <option value="9">سبتمبر</option>
+                            <option value="10">أكتوبر</option>
+                            <option value="11">نوفمبر</option>
+                            <option value="12">ديسمبر</option>
+                        </select>
+                        <select id="reportYearFilter" class="form-select-sm">
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                        <button class="btn-filter" id="generateReportBtn">
+                            <i class="fas fa-cog"></i> إنشاء التقرير
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="report-table" id="salesReportTable">
+                            <thead>
+                                <tr>
+                                    <th>رقم العملية</th>
+                                    <th>التاريخ</th>
+                                    <th>العميل</th>
+                                    <th>السيارة</th>
+                                    <th>المبلغ</th>
+                                    <th>الموظف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesReportBody">
+                                <!-- يتم تعبئته بواسطة JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="report-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">إجمالي المبيعات:</span>
+                            <span class="summary-value" id="reportTotalSales">$0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">عدد العمليات:</span>
+                            <span class="summary-value" id="reportSalesCount">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">متوسط القيمة:</span>
+                            <span class="summary-value" id="reportAverageSale">$0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- النماذج المنبثقة -->
+    <!-- نموذج الموظف -->
+    <div class="modal-overlay" id="employeeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="employeeModalTitle">إضافة موظف جديد</h3>
+                <button class="modal-close" id="closeEmployeeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="employeeForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> الاسم الأول *</label>
+                            <input type="text" id="empFirstName" class="form-control" required
+                                placeholder="أدخل الاسم الأول">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> الاسم الأخير *</label>
+                            <input type="text" id="empLastName" class="form-control" required
+                                placeholder="أدخل الاسم الأخير">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-briefcase"></i> الوظيفة *</label>
+                        <select id="empPosition" class="form-control" required>
+                            <option value="">اختر الوظيفة</option>
+                            <option value="مدير مبيعات">مدير مبيعات</option>
+                            <option value="محاسب">محاسب</option>
+                            <option value="فني صيانة">فني صيانة</option>
+                            <option value="خدمة عملاء">خدمة عملاء</option>
+                            <option value="مشرف معرض">مشرف معرض</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> رقم الهاتف *</label>
+                        <input type="tel" id="empPhone" class="form-control" required placeholder="أدخل رقم الهاتف">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> تاريخ الميلاد</label>
+                            <input type="date" id="empBirthDate" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-check"></i> تاريخ التعيين</label>
+                            <input type="date" id="empHireDate" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> الراتب ($) *</label>
+                        <input type="number" id="empSalary" class="form-control" step="0.01" required
+                            placeholder="أدخل الراتب">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="saveEmployeeBtn">حفظ</button>
+                <button class="btn-cancel" id="cancelEmployeeBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج العميل -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customerModalTitle">إضافة عميل جديد</h3>
+                <button class="modal-close" id="closeCustomerModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="customerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> الاسم الأول *</label>
+                            <input type="text" id="custFirstName" class="form-control" required
+                                placeholder="أدخل الاسم الأول">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> الاسم الأخير *</label>
+                            <input type="text" id="custLastName" class="form-control" required
+                                placeholder="أدخل الاسم الأخير">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-id-card"></i> رقم الهوية الوطنية *</label>
+                        <input type="text" id="custNationalId" class="form-control" required
+                            placeholder="أدخل رقم الهوية">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> الشارع *</label>
+                        <input type="text" id="custStreet" class="form-control" required placeholder="أدخل اسم الشارع">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-city"></i> المدينة *</label>
+                            <input type="text" id="custCity" class="form-control" required placeholder="أدخل المدينة">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> المحافظة *</label>
+                            <input type="text" id="custGovernorate" class="form-control" required
+                                placeholder="أدخل المحافظة">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> رقم الهاتف *</label>
+                        <input type="tel" id="custPhone" class="form-control" required placeholder="أدخل رقم الهاتف">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> البريد الإلكتروني *</label>
+                        <input type="email" id="custEmail" class="form-control" required
+                            placeholder="أدخل البريد الإلكتروني">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tie"></i> الموظف المسؤول *</label>
+                        <select id="custEmployeeId" class="form-control" required>
+                            <option value="">اختر الموظف</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="saveCustomerBtn">حفظ</button>
+                <button class="btn-cancel" id="cancelCustomerBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج السيارة -->
+    <div class="modal-overlay" id="carModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="carModalTitle">إضافة سيارة جديدة</h3>
+                <button class="modal-close" id="closeCarModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="carForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-car"></i> الماركة *</label>
+                            <input type="text" id="carBrand" class="form-control" required placeholder="أدخل الماركة">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-car"></i> الموديل *</label>
+                            <input type="text" id="carModel" class="form-control" required placeholder="أدخل الموديل">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> سنة الصنع *</label>
+                            <input type="number" id="carYear" class="form-control" min="2000" max="2024" required
+                                placeholder="أدخل السنة">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-palette"></i> اللون *</label>
+                            <input type="text" id="carColor" class="form-control" required placeholder="أدخل اللون">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-info-circle"></i> الحالة *</label>
+                        <select id="carStatus" class="form-control" required>
+                            <option value="">اختر الحالة</option>
+                            <option value="متاح">متاح</option>
+                            <option value="مباع">مباع</option>
+                            <option value="محجوز">محجوز</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> السعر ($) *</label>
+                        <input type="number" id="carPrice" class="form-control" step="0.01" required
+                            placeholder="أدخل السعر">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tie"></i> الموظف المسؤول *</label>
+                        <select id="carEmployeeId" class="form-control" required>
+                            <option value="">اختر الموظف</option>
+                        </select>
+                    </div>
+
+                    <!-- حقل رفع صورة السيارة -->
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> صورة السيارة</label>
+                        <input type="file" id="carImage" class="form-control" accept="image/*">
+                        <div id="imagePreview" style="margin-top: 10px; display: none;">
+                            <img id="previewImage"
+                                style="max-width: 200px; max-height: 150px; border-radius: 5px; border: 1px solid #ddd;">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="saveCarBtn">حفظ</button>
+                <button class="btn-cancel" id="cancelCarBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج عملية البيع -->
+    <div class="modal-overlay" id="saleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="saleModalTitle">إضافة عملية بيع جديدة</h3>
+                <button class="modal-close" id="closeSaleModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="saleForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> التاريخ *</label>
+                        <input type="date" id="saleDate" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> العميل *</label>
+                        <select id="saleCustomerId" class="form-control" required>
+                            <option value="">اختر العميل</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-car"></i> السيارة *</label>
+                        <select id="saleCarId" class="form-control" required>
+                            <option value="">اختر السيارة</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tie"></i> الموظف *</label>
+                        <select id="saleEmployeeId" class="form-control" required>
+                            <option value="">اختر الموظف</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> المبلغ الإجمالي ($) *</label>
+                        <input type="number" id="saleTotalAmount" class="form-control" step="0.01" required
+                            placeholder="أدخل المبلغ الإجمالي">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-sticky-note"></i> ملاحظات</label>
+                        <textarea id="saleNotes" class="form-control" rows="3"
+                            placeholder="أدخل أي ملاحظات..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="saveSaleBtn">حفظ</button>
+                <button class="btn-cancel" id="cancelSaleBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج الدفع -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="paymentModalTitle">إضافة دفعة جديدة</h3>
+                <button class="modal-close" id="closePaymentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="paymentForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> المبلغ ($) *</label>
+                        <input type="number" id="paymentAmount" class="form-control" step="0.01" required
+                            placeholder="أدخل المبلغ">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-credit-card"></i> طريقة الدفع *</label>
+                        <select id="paymentMethod" class="form-control" required>
+                            <option value="">اختر طريقة الدفع</option>
+                            <option value="نقدي">نقدي</option>
+                            <option value="تحويل بنكي">تحويل بنكي</option>
+                            <option value="فيزا">فيزا</option>
+                            <option value="ماستر كارد">ماستر كارد</option>
+                            <option value="شيك">شيك</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> تاريخ الدفع *</label>
+                        <input type="date" id="paymentDate" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> العميل *</label>
+                        <select id="paymentCustomerId" class="form-control" required>
+                            <option value="">اختر العميل</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-car"></i> السيارة *</label>
+                        <select id="paymentCarId" class="form-control" required>
+                            <option value="">اختر السيارة</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-sticky-note"></i> تفاصيل الدفع</label>
+                        <textarea id="paymentDetails" class="form-control" rows="3"
+                            placeholder="أدخل تفاصيل الدفع..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="savePaymentBtn">حفظ</button>
+                <button class="btn-cancel" id="cancelPaymentBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نموذج العرض الترويجي -->
+    <div class="modal-overlay" id="promotionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="promotionModalTitle">إضافة عرض جديد</h3>
+                <button class="modal-close" id="closePromotionModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="promotionForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> وصف العرض *</label>
+                        <input type="text" id="promotionDescription" class="form-control" required
+                            placeholder="أدخل وصف العرض">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-percentage"></i> نسبة الخصم (%) *</label>
+                        <input type="number" id="promotionDiscount" class="form-control" min="1" max="100" step="0.1"
+                            required placeholder="أدخل نسبة الخصم">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> تاريخ البدء *</label>
+                            <input type="date" id="promotionStartDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> تاريخ الانتهاء *</label>
+                            <input type="date" id="promotionEndDate" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-car"></i> السيارة *</label>
+                        <select id="promotionCarId" class="form-control" required>
+                            <option value="">اختر السيارة</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tie"></i> الموظف المسؤول *</label>
+                        <select id="promotionEmployeeId" class="form-control" required>
+                            <option value="">اختر الموظف</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" id="savePromotionBtn">حفظ</button>
+                <button class="btn-cancel" id="cancelPromotionBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد الحذف -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content confirm-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3>
+                <button class="modal-close" id="closeConfirmModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">هل أنت متأكد من حذف هذا العنصر؟</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-confirm" id="confirmDeleteBtn">نعم، احذف</button>
+                <button class="btn-cancel" id="cancelDeleteBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الإشعارات -->
+    <div class="notification-container" id="notificationContainer">
+        <div class="notification-header">
+            <h4><i class="fas fa-bell"></i> الإشعارات</h4>
+            <button class="mark-all-read" id="markAllRead">تعليم الكل كمقروء</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <!-- يتم تعبئته بواسطة JavaScript -->
+        </div>
+    </div>
+
+    <!-- نافذة تحميل -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>جاري التحميل...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
